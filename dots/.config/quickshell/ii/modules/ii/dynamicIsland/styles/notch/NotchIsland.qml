@@ -1030,12 +1030,13 @@ Scope {
         if (root.dashboardActive)
             return root.dashboardWidth;
         if (root.searchActive) {
+            const overviewVisible = root.integratedOverview && root.overviewVisible;
+            // Preview has no search field, so the grid alone decides the width.
+            if (overviewVisible && notchContent.overviewTargetWidth > 0)
+                return Math.min(root.widthCap, notchContent.overviewTargetWidth);
             const wanted = notchContent.searchTargetWidth;
             const search = wanted > 0 ? wanted : (Config.options.search.baseWidth ?? 440);
-            // The grid sits inside the body, so the island is as wide as the wider of
-            // the two rather than letting the grid hang over its edges.
-            const overview = (root.integratedOverview && root.overviewVisible)
-                ? notchContent.overviewTargetWidth : 0;
+            const overview = overviewVisible ? notchContent.overviewTargetWidth : 0;
             return Math.min(root.widthCap, Math.max(search, overview));
         }
         if (root.wallpaperActive) {
@@ -1155,17 +1156,20 @@ Scope {
             return root.dashboardHeight;
         if (root.searchActive) {
             const integratedOverviewVisible = root.integratedOverview && root.overviewVisible;
-            const ovHeight = (root.integratedOverview && notchContent.overviewTargetHeight > 0
+            const overviewHeight = (root.integratedOverview && notchContent.overviewTargetHeight > 0
                 ? notchContent.overviewTargetHeight + notchContent.overviewGap
-                : 0) + 54;
+                : 0);
+            // Preview no longer carries the search field.
+            const searchField = integratedOverviewVisible ? 0 : notchContent.searchFieldHeight;
+            const ovHeight = overviewHeight + searchField;
             // When query is empty and no panel is active, we are in (or returning to) overview: target is immediately the overview height.
             // Only while the overview is actually shown inside the island: with it disabled or external
             // the loader still reports a height, and the island opened as a tall empty box.
             if (LauncherSearch.query === "" && !root.searchPanelOwned && integratedOverviewVisible)
-                return Math.min(root.heightCap, ovHeight);
+                return Math.min(root.heightCap, ovHeight > 0 ? ovHeight : notchContent.searchFieldHeight);
 
             const wanted = notchContent.searchTargetHeight;
-            const search = wanted > 0 ? wanted : 54;
+            const search = wanted > 0 ? wanted : notchContent.searchFieldHeight;
             // While searching, hold at least ovHeight while overview is fading out so it doesn't dip
             const holdingOverview = root.integratedOverview && (root.overviewVisible || root.overviewFade > 0.001);
             return Math.min(root.heightCap, holdingOverview ? Math.max(search, ovHeight) : search);

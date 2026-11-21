@@ -723,7 +723,8 @@ Item {
                 ? content.searchFieldHeight : parent.height
 
             active: Config.ready
-            visible: content.isSearch
+            visible: content.isSearch && !content.overviewVisible
+            enabled: searchLoader.visible
             opacity: content.isSearch ? 1 : 0
 
             Behavior on opacity {
@@ -801,7 +802,9 @@ Item {
             asynchronous: true
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: content.searchFieldHeight + content.overviewGap
+            anchors.topMargin: content.overviewVisible
+                ? content.overviewGap
+                : content.searchFieldHeight + content.overviewGap
             /**
              * Built once and kept, like the dashboard. Tied to `isSearch` it was
              * destroyed on every close and rebuilt asynchronously on the next open, so
@@ -827,6 +830,14 @@ Item {
                 fixedScale: content.overviewScale
                 suppressEntrance: false
             }
+        }
+
+        // Preview has no search input to receive Escape, so the island owns it
+        // while only the workspace grid is on screen.
+        Shortcut {
+            enabled: content.overviewVisible && GlobalStates.overviewOpen
+            sequence: "Escape"
+            onActivated: GlobalStates.overviewOpen = false
         }
 
         // ── A picked colour, and an incoming transfer ────────────────────────────
