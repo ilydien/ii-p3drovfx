@@ -309,9 +309,9 @@ Singleton {
         const allowOverviewBg = Config.options && Config.options.overview && Config.options.overview.animationStyle !== "none";
         return Boolean(background && (background.useBackgroundOverviewAlways
             || (background.zoomOutEnabled
-                // On the scrolling layouts the scrolloverview plugin draws the
-                // overview, and the wallpaper stays where it is.
-                && ((root.classicOverviewOpen && allowOverviewBg && !root.scrollingLayoutActive) || root.cheatsheetOpen))));
+                // Search is hosted by the overview window, but it is not the
+                // workspace preview: opening it must not zoom the wallpaper.
+                && ((root.classicOverviewOpen && !root.searchOnlyMode && allowOverviewBg && !root.scrollingLayoutActive) || root.cheatsheetOpen))));
     }
 
     // BackgroundRoot owns one controller per monitor. Other background surfaces

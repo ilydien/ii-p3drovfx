@@ -58,6 +58,15 @@ MaterialShape { // App icon
             implicitSize: root.appIconSize
             asynchronous: false
             source: Quickshell.iconPath(root.appIcon, "image-missing")
+            layer.enabled: true
+            layer.effect: OpacityMask {
+                maskSource: Rectangle {
+                    width: root.appIconSize
+                    height: root.appIconSize
+                    radius: width / 2
+                    color: "white"
+                }
+            }
         }
     }
     Loader {
@@ -80,6 +89,15 @@ MaterialShape { // App icon
                 cache: false
                 antialiasing: true
                 asynchronous: !source.toString().startsWith("image://icon/")
+                layer.enabled: true
+                layer.effect: OpacityMask {
+                    maskSource: Rectangle {
+                        width: notifImage.width
+                        height: notifImage.height
+                        radius: width / 2
+                        color: "white"
+                    }
+                }
             }
             Loader {
                 id: notifImageAppIconLoader
@@ -87,9 +105,19 @@ MaterialShape { // App icon
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 sourceComponent: IconImage {
+                    id: notifImageAppIcon
                     implicitSize: root.smallAppIconSize
                     asynchronous: false
                     source: Quickshell.iconPath(root.appIcon, "image-missing")
+                    layer.enabled: true
+                    layer.effect: OpacityMask {
+                        maskSource: Rectangle {
+                            width: root.smallAppIconSize
+                            height: root.smallAppIconSize
+                            radius: width / 2
+                            color: "white"
+                        }
+                    }
                 }
             }
         }
